@@ -1,0 +1,50 @@
+plugins {
+    id "com.android.application"
+}
+
+// Signing key lives in ..\keys. Every update must use the same key, or Android refuses to install it.
+def keyProps = new Properties()
+def keyFile = rootProject.file("../keys/keystore.properties")
+if (keyFile.exists()) {
+    keyFile.withInputStream { keyProps.load(it) }
+}
+
+android {
+    namespace "com.sitewalk.inspection"
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.sitewalk.inspection"
+        minSdk 24
+        targetSdk 34
+        versionCode 6
+        versionName "1.5"
+    }
+
+    signingConfigs {
+        release {
+            if (keyFile.exists()) {
+                storeFile rootProject.file("../keys/" + keyProps["storeFile"])
+                storePassword keyProps["storePassword"]
+                keyAlias keyProps["keyAlias"]
+                keyPassword keyProps["keyPassword"]
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "androidx.core:core:1.13.1"
+}
